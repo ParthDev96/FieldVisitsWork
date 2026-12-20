@@ -1,15 +1,25 @@
-import React, {createContext, useCallback, useContext, useEffect, useMemo, useState} from 'react';
-import {AppState, type AppStateStatus} from 'react-native';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import {v4 as uuidv4} from 'uuid';
+import { v4 as uuidv4 } from 'uuid';
 
-import {fakeApi} from '../api/fakeApi';
-import {createAsyncStorageVisitStore, type VisitStore} from '../storage/visitStore';
-import {createSyncEngine} from '../sync/syncEngine';
-import type {Visit} from '../types/visit';
+import { fakeApi } from '../api/fakeApi';
+import {
+  createAsyncStorageVisitStore,
+  type VisitStore,
+} from '../storage/visitStore';
+import { createSyncEngine } from '../sync/syncEngine';
+import type { Visit } from '../types/visit';
 
 const store: VisitStore = createAsyncStorageVisitStore();
-const syncEngine = createSyncEngine({store, api: fakeApi, now: Date.now});
+const syncEngine = createSyncEngine({ store, api: fakeApi, now: Date.now });
 
 type NewVisit = Pick<Visit, 'shopName' | 'outcome' | 'note'>;
 type VisitsContextValue = {
@@ -25,7 +35,7 @@ type VisitsContextValue = {
 
 const VisitsContext = createContext<VisitsContextValue | undefined>(undefined);
 
-export function VisitsProvider({children}: {children: React.ReactNode}) {
+export function VisitsProvider({ children }: { children: React.ReactNode }) {
   const [visits, setVisits] = useState<Visit[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnline, setIsOnline] = useState(true);
@@ -51,9 +61,12 @@ export function VisitsProvider({children}: {children: React.ReactNode}) {
       setIsOnline(online);
       if (online) sync();
     });
-    const appStateSubscription = AppState.addEventListener('change', (state: AppStateStatus) => {
-      if (state === 'active') sync();
-    });
+    const appStateSubscription = AppState.addEventListener(
+      'change',
+      (state: AppStateStatus) => {
+        if (state === 'active') sync();
+      },
+    );
     const interval = setInterval(sync, 15000);
     NetInfo.fetch().then(state => {
       if (mounted) setIsOnline(state.isConnected !== false);
@@ -83,7 +96,8 @@ export function VisitsProvider({children}: {children: React.ReactNode}) {
       nextRetryAt: null,
       lastError: null,
     });
-    await syncEngine.syncPending();
+    // await syncEngine.syncPending();
+    syncEngine.syncPending().catch(() => undefined);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -97,18 +111,32 @@ export function VisitsProvider({children}: {children: React.ReactNode}) {
     if (!offline) syncEngine.syncPending().catch(() => undefined);
   }, []);
 
-  const value = useMemo(() => ({
-    visits,
-    isLoading,
-    isOnline: isOnline && !isSimulateOffline,
-    isSimulateOffline,
-    unsyncedCount: visits.filter(visit => visit.syncStatus !== 'synced').length,
-    addVisit,
-    refresh,
-    setSimulateOffline,
-  }), [addVisit, isLoading, isOnline, isSimulateOffline, refresh, setSimulateOffline, visits]);
+  const value = useMemo(
+    () => ({
+      visits,
+      isLoading,
+      isOnline: isOnline && !isSimulateOffline,
+      isSimulateOffline,
+      unsyncedCount: visits.filter(visit => visit.syncStatus !== 'synced')
+        .length,
+      addVisit,
+      refresh,
+      setSimulateOffline,
+    }),
+    [
+      addVisit,
+      isLoading,
+      isOnline,
+      isSimulateOffline,
+      refresh,
+      setSimulateOffline,
+      visits,
+    ],
+  );
 
-  return <VisitsContext.Provider value={value}>{children}</VisitsContext.Provider>;
+  return (
+    <VisitsContext.Provider value={value}>{children}</VisitsContext.Provider>
+  );
 }
 
 export const useVisits = (): VisitsContextValue => {
