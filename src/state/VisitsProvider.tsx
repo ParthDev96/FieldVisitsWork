@@ -96,7 +96,6 @@ export function VisitsProvider({ children }: { children: React.ReactNode }) {
       nextRetryAt: null,
       lastError: null,
     });
-    // await syncEngine.syncPending();
     syncEngine.syncPending().catch(() => undefined);
   }, []);
 

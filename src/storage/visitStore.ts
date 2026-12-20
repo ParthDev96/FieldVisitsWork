@@ -16,7 +16,7 @@ const STORAGE_KEY = '@field-visits/visits';
 type WriteOperation = () => Promise<void>;
 
 const cloneVisits = (visits: Visit[]): Visit[] =>
-  visits.map(visit => ({...visit}));
+  visits.map(visit => ({ ...visit }));
 
 const parseVisits = (value: string | null): Visit[] => {
   if (!value) {
@@ -45,9 +45,9 @@ class AsyncStorageVisitStore implements VisitStore {
       const index = visits.findIndex(existing => existing.id === visit.id);
 
       if (index === -1) {
-        visits.push({...visit});
+        visits.push({ ...visit });
       } else {
-        visits[index] = {...visit};
+        visits[index] = { ...visit };
       }
 
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(visits));
@@ -63,7 +63,7 @@ class AsyncStorageVisitStore implements VisitStore {
         return;
       }
 
-      visits[index] = {...visits[index], ...patch};
+      visits[index] = { ...visits[index], ...patch };
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(visits));
     });
   }
@@ -97,9 +97,9 @@ export class InMemoryVisitStore implements VisitStore {
       const index = this.visits.findIndex(existing => existing.id === visit.id);
 
       if (index === -1) {
-        this.visits.push({...visit});
+        this.visits.push({ ...visit });
       } else {
-        this.visits[index] = {...visit};
+        this.visits[index] = { ...visit };
       }
     });
   }
@@ -109,7 +109,7 @@ export class InMemoryVisitStore implements VisitStore {
       const index = this.visits.findIndex(visit => visit.id === id);
 
       if (index !== -1) {
-        this.visits[index] = {...this.visits[index], ...patch};
+        this.visits[index] = { ...this.visits[index], ...patch };
       }
     });
   }

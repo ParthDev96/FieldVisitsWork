@@ -1,4 +1,4 @@
-import type {Visit} from '../types/visit';
+import type { Visit } from '../types/visit';
 
 export type FakeApi = {
   postVisit(visit: Visit): Promise<void>;
@@ -44,7 +44,9 @@ export const createFakeApi = (options: FakeApiOptions = {}): FakeApi => {
 
       const latency =
         MIN_LATENCY_MS +
-        Math.floor(normalizeRandom(random()) * (MAX_LATENCY_MS - MIN_LATENCY_MS + 1));
+        Math.floor(
+          normalizeRandom(random()) * (MAX_LATENCY_MS - MIN_LATENCY_MS + 1),
+        );
       await sleep(latency);
 
       if (normalizeRandom(random()) < failureRate) {
