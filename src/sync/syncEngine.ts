@@ -1,6 +1,6 @@
-import type {VisitStore} from '../storage/visitStore';
-import type {Visit} from '../types/visit';
-import {backoff} from './backoff';
+import type { VisitStore } from '../storage/visitStore';
+import type { Visit } from '../types/visit';
+import { backoff } from './backoff';
 
 export type SyncApi = {
   postVisit(visit: Visit): Promise<void>;
@@ -39,7 +39,7 @@ export const createSyncEngine = ({
     );
 
     for (const visit of eligibleVisits) {
-      await store.update(visit.id, {syncStatus: 'syncing'});
+      await store.update(visit.id, { syncStatus: 'syncing' });
 
       try {
         await api.postVisit(visit);
@@ -77,9 +77,9 @@ export const createSyncEngine = ({
     await Promise.all(
       visits
         .filter(visit => visit.syncStatus === 'syncing')
-        .map(visit => store.update(visit.id, {syncStatus: 'pending'})),
+        .map(visit => store.update(visit.id, { syncStatus: 'pending' })),
     );
   };
 
-  return {syncPending, recoverStuck};
+  return { syncPending, recoverStuck };
 };
